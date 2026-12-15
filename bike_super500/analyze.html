@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>中部秘境 500K — 爬坡難度與路線量化分析</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --panel: #15171c;
+      --panel2: #1c1f26;
+      --border: #2a2e38;
+      --text: #f5f6f8;
+      --muted: #8b92a0;
+      --accent: #ec9430;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 10px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 10px 14px;
+      background: var(--panel2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .vam-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .vam-btn {
+      padding: 3px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .vam-btn.active {
+      background: rgba(236, 148, 48, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th {
+      background: #1a1d24;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2),
+    th:last-child, td:last-child { text-align: left; }
+    tr:hover { background: rgba(255, 255, 255, 0.03); }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+    }
+    .badge-hc {
+      background: rgba(236, 148, 48, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .badge-cat1 {
+      background: rgba(236, 148, 48, 0.10);
+      border-color: rgba(236, 148, 48, 0.5);
+      color: var(--text);
+    }
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      padding: 14px;
+    }
+    .method-box {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px 14px;
+    }
+    .method-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--accent);
+    }
+    .method-box p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .formula {
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text);
+      overflow-x: auto;
+    }
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+    }
+    @media (max-width: 720px) {
+      .compare-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <h1>中部秘境 500K — 爬坡難度與路線量化分析</h1>
+    <span class="sub">依據實際 GPX 軌跡自動計算</span>
+  </div>
+  <a href="index.html" class="back-btn">← 返回路線與配速表</a>
+</header>
+
+<div class="container">
+  <!-- Summary KPIs -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Front 300K vs Back 200K -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">前後段結構對比（大山連爬 vs 丘陵耐力）</div>
+        <div class="card-sub">同樣看總爬升，前 300K 與後 200K 的體能消耗型態完全不同</div>
+      </div>
+    </div>
+    <div class="compare-row" id="splitCompare"></div>
+  </div>
+
+  <!-- MAD Classic Routes Comparison -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">經典瘋系列路線橫向比較</div>
+        <div class="card-sub">以「等效平路距離 (EFD)」與「每百公里爬升密度」對照你騎過的路線</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>路線名稱</th>
+            <th>路線特性</th>
+            <th>總距離</th>
+            <th>總爬升</th>
+            <th>爬升密度</th>
+            <th>等效平路 (EFD)</th>
+            <th>體感定位</th>
+          </tr>
+        </thead>
+        <tbody id="madCompareBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Major Climbs Table -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">主要連續爬坡段（自動偵測爬升 ≥ 150m）</div>
+        <div class="card-sub">使用 Fiets 指數與 Strava/UCI 爬坡分級量化單坡硬漢程度</div>
+      </div>
+      <div class="vam-group">
+        <span>VAM 試算：</span>
+        <button type="button" class="vam-btn" data-vam="500">500 m/h</button>
+        <button type="button" class="vam-btn active" data-vam="600">600 m/h</button>
+        <button type="button" class="vam-btn" data-vam="700">700 m/h</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>起訖里程(km)</th>
+            <th>代表路段 / 爬坡終點</th>
+            <th>距離</th>
+            <th>爬升</th>
+            <th>均坡</th>
+            <th>最高海拔</th>
+            <th>Fiets</th>
+            <th>分級</th>
+            <th id="vamColHead">預估爬坡時間</th>
+          </tr>
+        </thead>
+        <tbody id="climbBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Segment EFD Table -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">各站區段「等效平路距離 (EFD)」與騎乘策略</div>
+        <div class="card-sub">每爬升 100m 以 +1.0 km 等效平路距離換算，一眼看出哪幾段最吃時間</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>里程(km)</th>
+            <th>區段終點</th>
+            <th>實距</th>
+            <th>爬升</th>
+            <th>均坡</th>
+            <th>等效平路(EFD)</th>
+            <th>型態</th>
+            <th>配速重點</th>
+          </tr>
+        </thead>
+        <tbody id="segBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4 Quantification Methods -->
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">如何量化「連續大山」與「丘陵碎坡」的差異？</div>
+        <div class="card-sub">長途耐力騎乘常用的 4 個核心指標</div>
+      </div>
+    </div>
+    <div class="method-grid">
+      <div class="method-box">
+        <h3>1. Fiets 指數（看單坡有多硬）</h3>
+        <p>爬升越集中、坡度越陡，難度呈平方級上升；並加上 1,000m 以上的高海拔空氣稀薄懲罰。</p>
+        <div class="formula">Fiets = H² / (10 × D) + max(0, AltMax - 1000) / 1000</div>
+      </div>
+      <div class="method-box">
+        <h3>2. 爬坡分級（HC / Cat 1~4）</h3>
+        <p>只算「連續上坡段」的 距離(m) × 坡度(%)。≥80,000 為 HC 超級坡，≥64,000 為 1 級，≥32,000 為 2 級。數有幾座 1 級以上大坡，就能判斷前段有多硬。</p>
+        <div class="formula">Score = Dist(m) × Grade(%) = Gain(m) × 100</div>
+      </div>
+      <div class="method-box">
+        <h3>3. 等效平路距離 (EFD) ＋ VAM</h3>
+        <p>長途經驗法則「每爬 100m ≈ 多騎 1.0~1.2 km 平路」用來估算總體力負荷；大坡則直接用 VAM（每小時爬升公尺數，耐力組約 500~650 m/h）算時間最準。</p>
+        <div class="formula">EFD(km) = Dist(km) + Gain(m) / 100</div>
+      </div>
+      <div class="method-box">
+        <h3>4. 變異指數 VI = NP / AP</h3>
+        <p>連續長爬坡輸出平穩（VI ≈ 1.02）；丘陵碎坡忽高忽低（VI ≈ 1.12~1.20），雖然平均瓦數相同，高 VI 對肌纖維破壞與抽筋風險明顯更高。</p>
+        <div class="formula">VI = Normalized Power / Average Power</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="route_data.js"></script>
+<script>
+const track = ROUTE_DATA.track; // [lat, lon, ele, dist, gain]
+const checkpoints = ROUTE_DATA.checkpoints;
+const totalDist = track[track.length - 1][3];
+const totalGain = track[track.length - 1][4];
+const totalEfd = totalDist + totalGain / 100;
+
+// Detect continuous climbs (allow minor dips < 25m without splitting)
+function detectClimbs() {
+  const climbs = [];
+  let inClimb = false;
+  let startIdx = 0;
+  let peakIdx = 0;
+  let minEle = track[0][2];
+  let minIdx = 0;
+
+  for (let i = 1; i < track.length; i++) {
+    const ele = track[i][2];
+    if (!inClimb) {
+      if (ele < minEle) {
+        minEle = ele;
+        minIdx = i;
+      } else if (ele - minEle >= 30) {
+        inClimb = true;
+        startIdx = minIdx;
+        peakIdx = i;
+      }
+    } else {
+      if (ele > track[peakIdx][2]) {
+        peakIdx = i;
+      } else if (track[peakIdx][2] - ele >= 35) {
+        // End climb at peakIdx
+        climbs.push({ startIdx, endIdx: peakIdx });
+        inClimb = false;
+        minEle = ele;
+        minIdx = i;
+      }
+    }
+  }
+  if (inClimb && track[peakIdx][2] - track[startIdx][2] >= 150) {
+    climbs.push({ startIdx, endIdx: peakIdx });
+  }
+
+  return climbs.map(c => {
+    const s = track[c.startIdx];
+    const e = track[c.endIdx];
+    const distKm = +(e[3] - s[3]).toFixed(1);
+    const gainM = Math.round(e[4] - s[4]);
+    const netEle = Math.round(e[2] - s[2]);
+    const grade = distKm > 0 ? (netEle / (distKm * 1000)) * 100 : 0;
+    const altMax = Math.round(e[2]);
+    const fiets = distKm > 0
+      ? ((netEle * netEle) / (10 * distKm * 1000)) + Math.max(0, altMax - 1000) / 1000
+      : 0;
+    const stravaScore = distKm * 1000 * Math.max(0, grade);
+    let cat = "Cat 4";
+    if (stravaScore >= 80000) cat = "HC";
+    else if (stravaScore >= 64000) cat = "Cat 1";
+    else if (stravaScore >= 32000) cat = "Cat 2";
+    else if (stravaScore >= 16000) cat = "Cat 3";
+
+    // Find nearest checkpoint near or right after climb peak
+    let label = "長爬坡段";
+    for (let k = 0; k < checkpoints.length; k++) {
+      if (Math.abs(checkpoints[k].dist - e[3]) <= 4.5) {
+        label = checkpoints[k].name.replace(/ \(.*\)/, "");
+        break;
+      }
+    }
+    if (label === "長爬坡段") {
+      if (s[3] > 235 && e[3] < 260) label = "投83 武界 → 曲冰爬坡";
+      else if (s[3] > 255 && e[3] < 285) label = "萬大 → 霧社 / 見晴園";
+      else if (s[3] > 305 && e[3] < 340) label = "埔里 → 魚池伊達邵";
+      else if (s[3] > 450 && e[3] < 495) label = "國姓 → 中正露營區 / 台中";
+    }
+
+    return {
+      startKm: s[3],
+      endKm: e[3],
+      distKm,
+      gainM: Math.max(gainM, netEle),
+      grade,
+      altMax,
+      fiets,
+      cat,
+      label
+    };
+  }).filter(c => c.gainM >= 150 && c.distKm >= 1.5);
+}
+
+const climbs = detectClimbs();
+const topFiets = climbs.reduce((m, c) => Math.max(m, c.fiets), 0);
+const hcCount = climbs.filter(c => c.cat === "HC" || c.cat === "Cat 1").length;
+
+// Render Top KPIs
+document.getElementById("kpiGrid").innerHTML = `
+  <div class="kpi-card">
+    <div class="kpi-label">總距離 / 總爬升</div>
+    <div class="kpi-val">${totalDist.toFixed(1)} km / <span style="color:var(--accent);">+${Math.round(totalGain).toLocaleString()} m</span></div>
+    <div class="kpi-desc">平均每 100 km 爬升 ${Math.round(totalGain / (totalDist / 100)).toLocaleString()} m</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">等效平路距離 (EFD)</div>
+    <div class="kpi-val accent">${totalEfd.toFixed(0)} km</div>
+    <div class="kpi-desc">以「爬 100m ≈ +1km 平路」換算的體力等效距離</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">1 級以上連續大坡</div>
+    <div class="kpi-val">${hcCount} 座</div>
+    <div class="kpi-desc">共偵測 ${climbs.length} 段 ≥150m 爬坡，最高 Fiets ${topFiets.toFixed(1)}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">最高海拔點</div>
+    <div class="kpi-val">2,002 m</div>
+    <div class="kpi-desc">CP1 大雪山收費站（60.0K），氧氣與低溫雙重考驗</div>
+  </div>
+`;
+
+// Front 300K (to 埔里箱根) vs Back 200K
+const midCp = checkpoints.find(c => c.type === "midpoint") || checkpoints[10];
+const fDist = midCp.dist;
+const fGain = midCp.gain;
+const bDist = totalDist - fDist;
+const bGain = totalGain - fGain;
+document.getElementById("splitCompare").innerHTML = `
+  <div class="method-box">
+    <h3>前段 300K（台中 → 埔里箱根）</h3>
+    <p style="color:var(--text);font-weight:700;font-size:1.02rem;margin-bottom:6px;">
+      ${fDist.toFixed(1)} km ｜ 爬升 +${Math.round(fGain).toLocaleString()} m ｜ 等效 ${(fDist + fGain / 100).toFixed(0)} km
+    </p>
+    <p>包含大雪山（2,002m）、司馬限（1,197m）、投83＋霧社清境（1,500m）等高 Fiets 大山。單位距離爬升密度高達 <strong>${Math.round(fGain / (fDist / 100))} m / 100km</strong>，關鍵是壓住瓦數、用穩定的 VAM 慢慢推進。</p>
+  </div>
+  <div class="method-box">
+    <h3>後段 200K（埔里 → 八卦山 → 台中）</h3>
+    <p style="color:var(--text);font-weight:700;font-size:1.02rem;margin-bottom:6px;">
+      ${bDist.toFixed(1)} km ｜ 爬升 +${Math.round(bGain).toLocaleString()} m ｜ 等效 ${(bDist + bGain / 100).toFixed(0)} km
+    </p>
+    <p>單坡規模明顯縮小（多在 200~450m），屬於高 VI（變異指數）丘陵地形，平均每 100km 仍有 <strong>${Math.round(bGain / (bDist / 100))} m</strong> 爬升。疲勞累積下切忌在短陡坡硬抽車，保留輕齒比迴轉速。</p>
+  </div>
+`;
+
+// Render Climbs Table with VAM switcher
+let currentVam = 600;
+function renderClimbs() {
+  const tbody = document.getElementById("climbBody");
+  tbody.innerHTML = "";
+  climbs.forEach(c => {
+    const min = Math.round((c.gainM / currentVam) * 60);
+    const tStr = `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}m`;
+    const badgeCls = c.cat === "HC" ? "badge badge-hc" : c.cat === "Cat 1" ? "badge badge-cat1" : "badge";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${c.startKm.toFixed(1)} → ${c.endKm.toFixed(1)}</td>
+      <td><strong>${c.label}</strong></td>
+      <td>${c.distKm.toFixed(1)} km</td>
+      <td style="color:var(--accent);font-weight:700;">+${c.gainM} m</td>
+      <td>${c.grade.toFixed(1)}%</td>
+      <td>${c.altMax} m</td>
+      <td><strong>${c.fiets.toFixed(1)}</strong></td>
+      <td><span class="${badgeCls}">${c.cat}</span></td>
+      <td><strong>${tStr}</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+renderClimbs();
+
+document.querySelectorAll(".vam-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".vam-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentVam = Number(btn.dataset.vam);
+    renderClimbs();
+  });
+});
+
+// Render Checkpoint Segments EFD
+const segBody = document.getElementById("segBody");
+for (let i = 1; i < checkpoints.length; i++) {
+  const prev = checkpoints[i - 1];
+  const curr = checkpoints[i];
+  const segDist = curr.dist - prev.dist;
+  const segGain = curr.gain - prev.gain;
+  const grade = segDist > 0 ? (segGain / (segDist * 1000)) * 100 : 0;
+  const efd = segDist + segGain / 100;
+  let typeLabel = "丘陵起伏";
+  let tip = "保持穩定迴轉，下坡順滑恢復";
+  if (grade >= 3.5 || segGain >= 900) {
+    typeLabel = "連續長爬坡";
+    tip = "看 VAM 與心率，切忌前段爆衝";
+  } else if (grade <= 0.8 && segGain < 200) {
+    typeLabel = "平緩 / 下坡段";
+    tip = "積極補水進食，注意下坡保暖";
+  } else if (segGain >= 400 && segDist < 18) {
+    typeLabel = "短陡丘陵";
+    tip = "高 VI 路段，控制抽車避免抽筋";
+  }
+
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td>${curr.dist.toFixed(1)}</td>
+    <td><strong>${curr.name}</strong></td>
+    <td>${segDist.toFixed(1)} km</td>
+    <td style="color:${segGain >= 500 ? "var(--accent)" : "var(--text)"};">+${Math.round(segGain)} m</td>
+    <td>${grade.toFixed(1)}%</td>
+    <td><strong>${efd.toFixed(1)} km</strong></td>
+    <td><span class="badge">${typeLabel}</span></td>
+    <td style="color:var(--muted);">${tip}</td>
+  `;
+  segBody.appendChild(tr);
+}
+
+// Render MAD Classic Routes Comparison
+const madRoutes = [
+  {
+    name: "中部秘境 500K (本次)",
+    isCurrent: true,
+    style: "前300K大山連爬 ＋ 後200K丘陵",
+    dist: totalDist,
+    gain: Math.round(totalGain),
+    note: "≈ 中雙塔北段 ＋ 半套南段"
+  },
+  {
+    name: "瘋 911（極限東征）",
+    style: "長距山海混合（中橫/蘇花/花東）",
+    dist: 555,
+    gain: 7350,
+    note: "總長與 EFD 最高，考驗跨夜續航"
+  },
+  {
+    name: "中雙塔・北段",
+    style: "富貴角 → 埔里｜高密度連續高山",
+    dist: 328,
+    gain: 7000,
+    note: "爬升密度全場最高（2,134 m/100km）"
+  },
+  {
+    name: "中雙塔・南段",
+    style: "埔里 → 鵝鑾鼻｜丘陵 ＋ 南迴海岸",
+    dist: 417,
+    gain: 5000,
+    note: "中段丘陵消耗 ＋ 屏東長平路抗風"
+  },
+  {
+    name: "東三塔",
+    style: "富貴角 → 三貂角 → 鵝鑾鼻｜濱海丘陵",
+    dist: 550,
+    gain: 4500,
+    note: "總 EFD 與本場接近，但爬坡密度僅一半"
+  }
+];
+
+const madBody = document.getElementById("madCompareBody");
+madRoutes.forEach(r => {
+  const density = Math.round(r.gain / (r.dist / 100));
+  const efd = r.dist + r.gain / 100;
+  const tr = document.createElement("tr");
+  if (r.isCurrent) {
+    tr.style.background = "rgba(236, 148, 48, 0.10)";
+    tr.style.boxShadow = "inset 3px 0 0 var(--accent)";
+  }
+  tr.innerHTML = `
+    <td><strong style="color:${r.isCurrent ? "var(--accent)" : "var(--text)"};">${r.name}</strong></td>
+    <td style="color:var(--muted);">${r.style}</td>
+    <td>${r.dist.toFixed(0)} km</td>
+    <td style="color:${r.gain >= 7000 ? "var(--accent)" : "var(--text)"};font-weight:700;">+${r.gain.toLocaleString()} m</td>
+    <td><strong>${density.toLocaleString()}</strong> m/100k</td>
+    <td><strong>${efd.toFixed(0)} km</strong></td>
+    <td style="color:var(--muted);">${r.note}</td>
+  `;
+  madBody.appendChild(tr);
+});
+</script>
+</body>
+</html>
