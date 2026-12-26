@@ -28,8 +28,8 @@
   <sym>Food</sym>
   <type>Food</type>
  </wpt>
- <wpt lat="24.243060" lon="120.977230">
-  <ele>1998.3</ele>
+ <wpt lat="24.244530" lon="120.975120">
+  <ele>2000.1</ele>
   <name>60K CP1 大雪山收費站</name>
   <desc>自拍 | 關門 01-01 11:10 | 自拍
 人+景 (收費站牌樓)
@@ -44,8 +44,8 @@ https://reurl.cc/KEnpQe</desc>
   <sym>Food</sym>
   <type>Food</type>
  </wpt>
- <wpt lat="24.403220" lon="120.977320">
-  <ele>1168.9</ele>
+ <wpt lat="24.405380" lon="120.975830">
+  <ele>1200.9</ele>
   <name>131K CP2 司馬限林道停車場(13.7K)</name>
   <desc>自拍 | 關門 01-01 16:00 | 司馬限林道停車場
 (13.7K處)
@@ -61,16 +61,16 @@ https://reurl.cc/Z85rbQ</desc>
   <sym>Food</sym>
   <type>Food</type>
  </wpt>
- <wpt lat="24.068490" lon="120.875710">
-  <ele>326.8</ele>
+ <wpt lat="24.065080" lon="120.876420">
+  <ele>338.6</ele>
   <name>201K CP3 全家 國姓水長流店</name>
   <desc>關門 01-01 20:40 | 超商蓋章
  取紙張發票</desc>
   <sym>Checkpoint</sym>
   <type>Checkpoint</type>
  </wpt>
- <wpt lat="23.954800" lon="121.080900">
-  <ele>923.6</ele>
+ <wpt lat="23.955200" lon="121.080240">
+  <ele>922.5</ele>
   <name>253K CP4 曲冰遺址 (投83 17K)</name>
   <desc>自拍 | 關門 01-02 00:10 | (投83.17K處)
 人工 或 自拍
@@ -85,9 +85,9 @@ https://reurl.cc/OQ8p4g</desc>
   <sym>Food</sym>
   <type>Food</type>
  </wpt>
- <wpt lat="24.036290" lon="121.147960">
-  <ele>1488.5</ele>
-  <name>275K CP5 7-11 見晴園門市</name>
+ <wpt lat="24.041440" lon="121.157980">
+  <ele>1640.1</ele>
+  <name>277K CP5 7-11 見晴園門市</name>
   <desc>23:00 | 關門 01-02 02:00 | (超商23:00休息)
 超商蓋章 或 自拍
 取紙張發票
@@ -95,33 +95,33 @@ https://reurl.cc/OQ8p49</desc>
   <sym>Checkpoint</sym>
   <type>Checkpoint</type>
  </wpt>
- <wpt lat="23.994320" lon="121.033890">
-  <ele>568.6</ele>
-  <name>300K CP6 埔里箱根生活館 (中繼)</name>
+ <wpt lat="23.997100" lon="121.038250">
+  <ele>577.4</ele>
+  <name>299K CP6 埔里箱根生活館 (中繼)</name>
   <desc>行李 | 關門 01-02 03:30 | 中繼點:
 落地包領取 . 盥洗</desc>
   <sym>Checkpoint</sym>
   <type>Checkpoint</type>
  </wpt>
- <wpt lat="23.847080" lon="120.931950">
-  <ele>764.3</ele>
+ <wpt lat="23.847830" lon="120.931350">
+  <ele>758.8</ele>
   <name>331K CP7 全家 魚池伊達邵店</name>
   <desc>關門 01-02 06:30 | 超商蓋章
 取紙張發票</desc>
   <sym>Checkpoint</sym>
   <type>Checkpoint</type>
  </wpt>
- <wpt lat="23.799980" lon="120.642750">
-  <ele>108.2</ele>
+ <wpt lat="23.799710" lon="120.643530">
+  <ele>108.6</ele>
   <name>380K CP8 萊爾富 二水源泉門市</name>
   <desc>關門 01-02 10:00 | 超商蓋章
 取紙張發票</desc>
   <sym>Checkpoint</sym>
   <type>Checkpoint</type>
  </wpt>
- <wpt lat="23.915632" lon="120.637440">
-  <ele>409.3</ele>
-  <name>400K CP9 7-11 猴探井門市</name>
+ <wpt lat="23.913770" lon="120.637410">
+  <ele>411.9</ele>
+  <name>399K CP9 7-11 猴探井門市</name>
   <desc>06:00 | 關門 01-02 11:20 | (超商06:00營業)
 超商蓋章 或 (自拍)
 取紙張發票(人+7-11)
@@ -147,17 +147,17 @@ https://reurl.cc/zOjMre</desc>
   <sym>Checkpoint</sym>
   <type>Checkpoint</type>
  </wpt>
- <wpt lat="24.021550" lon="120.558760">
-  <ele>24.7</ele>
+ <wpt lat="24.021320" lon="120.557790">
+  <ele>25.9</ele>
   <name>426K CP12 萊爾富 花壇八卦窯店</name>
   <desc>關門 01-02 13:10 | 超商蓋章
 取紙張發票</desc>
   <sym>Checkpoint</sym>
   <type>Checkpoint</type>
  </wpt>
- <wpt lat="24.028620" lon="120.817310">
-  <ele>270.0</ele>
-  <name>470K CP13 萊爾富 國姓長壽巷店</name>
+ <wpt lat="24.023340" lon="120.825700">
+  <ele>256.0</ele>
+  <name>468K CP13 萊爾富 國姓長壽巷店</name>
   <desc>關門 01-02 16:00 | 超商蓋章
 取紙張發票</desc>
   <sym>Checkpoint</sym>
