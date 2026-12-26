@@ -492,9 +492,9 @@
   </div>
   <div class="header-actions" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
     <div style="display:flex;align-items:center;gap:4px;">
-      <button type="button" class="preset-btn" data-preset="26H">26H</button>
       <button type="button" class="preset-btn" data-preset="28H">28H</button>
-      <button type="button" class="preset-btn active" data-preset="32H">32H</button>
+      <button type="button" class="preset-btn" data-preset="30H">30H</button>
+      <button type="button" class="preset-btn active" data-preset="34H">34H</button>
       <button type="button" class="preset-btn" id="customPresetBtn" data-preset="CUSTOM" style="display:none;">自訂</button>
     </div>
     <div class="top-kpis">
@@ -628,15 +628,15 @@ checkpoints.forEach(cp => {
 });
 
 const START_MS = new Date("2027-01-01T06:00:00+08:00").getTime();
-const CUTOFF_28_MS = new Date("2027-01-02T10:00:00+08:00").getTime();
-const CUTOFF_34_MS = new Date("2027-01-02T16:00:00+08:00").getTime();
+const CUTOFF_30_MS = new Date("2027-01-02T12:00:00+08:00").getTime();
+const CUTOFF_36_MS = new Date("2027-01-02T18:00:00+08:00").getTime();
 
-let activePreset = { flat: 24.9, slopeK: 2.79, fatigue: 0.85, cutoffMs: CUTOFF_34_MS, cutoffLabel: "34H 關門餘裕" };
+let activePreset = { flat: 24.4, slopeK: 2.82, fatigue: 0.85, cutoffMs: CUTOFF_36_MS, cutoffLabel: "36H 關門餘裕" };
 
 const PRESETS = {
-  "26H": { flat: 27.5, slopeK: 2.55, fatigue: 0.92, restNorm: 6, restMid: 15, cutoffMs: CUTOFF_28_MS, cutoffLabel: "28H 關門餘裕" },
-  "28H": { flat: 26.5, slopeK: 2.62, fatigue: 0.90, restNorm: 8, restMid: 20, cutoffMs: CUTOFF_28_MS, cutoffLabel: "28H 關門餘裕" },
-  "32H": { flat: 24.9, slopeK: 2.79, fatigue: 0.85, restNorm: 10, restMid: 30, cutoffMs: CUTOFF_34_MS, cutoffLabel: "34H 關門餘裕" }
+  "28H": { flat: 26.5, slopeK: 2.62, fatigue: 0.90, restNorm: 8, restMid: 20, cutoffMs: CUTOFF_30_MS, cutoffLabel: "30H 關門餘裕" },
+  "30H": { flat: 26.0, slopeK: 2.68, fatigue: 0.88, restNorm: 10, restMid: 25, cutoffMs: CUTOFF_30_MS, cutoffLabel: "30H 關門餘裕" },
+  "34H": { flat: 24.4, slopeK: 2.82, fatigue: 0.85, restNorm: 11, restMid: 35, cutoffMs: CUTOFF_36_MS, cutoffLabel: "36H 關門餘裕" }
 };
 
 // --- Map Setup ---
@@ -760,7 +760,7 @@ function formatDuration(h) {
   return `${hh}h${String(mm).padStart(2, "0")}m`;
 }
 
-let activePresetKey = "32H";
+let activePresetKey = "34H";
 let customStops = null;
 
 function recalcPlan() {
@@ -1174,7 +1174,7 @@ function applyPreset(key, save = true) {
   if (key === "CUSTOM") {
     if (!Array.isArray(customStops) || customStops.length !== checkpoints.length) return false;
     activePresetKey = "CUSTOM";
-    activePreset = { ...PRESETS["32H"], cutoffMs: CUTOFF_34_MS, cutoffLabel: "34H 關門餘裕" };
+    activePreset = { ...PRESETS["34H"], cutoffMs: CUTOFF_36_MS, cutoffLabel: "36H 關門餘裕" };
     document.querySelectorAll(".preset-btn").forEach(b => {
       b.classList.toggle("active", b.dataset.preset === "CUSTOM");
     });
@@ -1313,7 +1313,7 @@ document.getElementById("clearCustomBtn").addEventListener("click", () => {
   if (btn) btn.style.display = "none";
   try { localStorage.removeItem("super500_custom_plan"); } catch (e) {}
   if (location.hash.startsWith("#p=")) history.replaceState(null, "", location.pathname + location.search);
-  applyPreset("32H", true);
+  applyPreset("34H", true);
   document.getElementById("customModal").classList.remove("open");
 });
 
@@ -1384,7 +1384,7 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 
 function isDuringEvent() {
   const nowMs = Date.now();
-  return nowMs >= START_MS - 3600000 && nowMs <= CUTOFF_34_MS + 14400000;
+  return nowMs >= START_MS - 3600000 && nowMs <= CUTOFF_36_MS + 14400000;
 }
 
 function dismissGpsHint() {
@@ -1542,7 +1542,7 @@ if (location.hash.startsWith("#p=")) {
 }
 
 if (!savedPreset || !applyPreset(savedPreset, false)) {
-  recalcPlan();
+  applyPreset("34H", false);
 }
 setTimeout(() => { map.invalidateSize(); fitRouteBounds(); drawElevation(); }, 100);
 </script>
